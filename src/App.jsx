@@ -1,11 +1,59 @@
-import { Button } from "flowbite-react";
+import React, { useState, useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import AuthRPage from "./pages/AuthR";
+import AuthLPage from "./pages/AuthL";
+import HomePage from "./pages/Home";
+import AdminPanel from "./pages/AdminPanel"
+import Productos from "./pages/Productos"
+import Ordenes from "./pages/Ordenes";
+import AppNavbar from "./components/Navbar";
 
-function App() {
+const App = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    if (localStorage.getItem("token")) {
+      setIsAuthenticated(true);
+    }
+  }, []);
+
+  const handleAuthSuccess = () => {
+    setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+  };
+
   return (
-    <div className="flex h-screen items-center justify-center bg-gray-100">
-      <Button color="purple">Hola con Flowbite</Button>
-    </div>
+    <Router>
+      {isAuthenticated && <AppNavbar onLogout={handleLogout} />}
+      <Routes>
+        <Route
+          path="/"
+          element={isAuthenticated ? <Navigate to="/home" /> : <Navigate to="/login" />}
+        />
+        <Route path="/register" element={<AuthRPage onAuthSuccess={handleAuthSuccess} />} />
+        <Route path="/login" element={<AuthLPage onAuthSuccess={handleAuthSuccess} />} />
+        <Route
+          path="/home"
+          element={isAuthenticated ? <HomePage /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/productos"
+          element={isAuthenticated ? <Productos /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/admin"
+          element={isAuthenticated ? <AdminPanel /> : <Navigate to="/login" />}
+        />
+          <Route
+          path="/ordenes"
+          element={isAuthenticated ? <Ordenes /> : <Navigate to="/login" />}
+        />
+      </Routes>
+    </Router>
   );
-}
+};
 
 export default App;
